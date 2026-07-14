@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Fase 1 - Nicolas Silva</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0c0906;
+      background-image: radial-gradient(rgba(255, 176, 0, 0.03) 1px, transparent 0),
+                        radial-gradient(rgba(255, 176, 0, 0.02) 1px, transparent 0);
+      background-size: 8px 8px;
+      background-position: 0 0, 4px 4px;
+      height: 100%;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 100%;
+    }
+ 
+    .main-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+ 
+    #page-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      color: #ffb000;
+      opacity: 0.85;
+    }
+ 
+    #page-footer a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffb000;
+      text-decoration: none;
+      transition: color 0.2s ease, filter 0.2s ease;
+    }
+ 
+    #page-footer a:hover {
+      color: #ffcb66;
+      filter: drop-shadow(0 0 4px rgba(255, 176, 0, 0.6));
+    }
+ 
+    #page-footer svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    #tutorial-sidebar {
+      width: 320px;
+      max-height: 420px;
+      overflow-y: auto;
+      background: #14100b;
+      border: 6px double #69431e;
+      outline: 2px solid #3d2510;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7),
+                  inset 0 0 25px rgba(0, 0, 0, 0.9),
+                  0 0 0 4px #26170a;
+      color: #ffb000;
+      padding: 16px;
+      position: relative;
+      transition: width 0.25s ease, padding 0.25s ease, max-height 0.25s ease;
+      background-image: linear-gradient(rgba(18, 14, 9, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      background-size: 100% 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #69431e #14100b;
+    }
+
+    #tutorial-sidebar::-webkit-scrollbar {
+      width: 8px;
+    }
+    #tutorial-sidebar::-webkit-scrollbar-track {
+      background: #14100b;
+      border-left: 1px solid #3d2510;
+    }
+    #tutorial-sidebar::-webkit-scrollbar-thumb {
+      background: #69431e;
+      border-radius: 2px;
+    }
+    #tutorial-sidebar::-webkit-scrollbar-thumb:hover {
+      background: #ffb000;
+    }
+
+    #tutorial-sidebar.minimized {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      height: 44px;
+      max-height: 44px;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tutorial-sidebar.minimized .sidebar-content,
+    #tutorial-sidebar.minimized #lang-toggle {
+      display: none;
+    }
+
+    #tutorial-sidebar.minimized #sidebar-toggle {
+      position: static;
+      top: auto;
+      right: auto;
+      padding: revert;
+      width: 100%;
+      height: 100%;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tutorial-sidebar.minimized .sidebar-controls {
+      top: auto;
+      right: auto;
+    }
+
+
+    .sidebar-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    #sidebar-toggle,
+    #lang-toggle {
+      background: #2b1d11;
+      border: 2px solid #69431e;
+      color: #ffb000;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    #sidebar-toggle:hover,
+    #lang-toggle:hover {
+      background: #3e2b1b;
+      color: #ffcb66;
+      box-shadow: 0 0 8px rgba(255, 176, 0, 0.4);
+    }
+
+    .sidebar-content {
+      margin-top: 12px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.9; text-shadow: 0 0 2px #ffb000; }
+      50% { opacity: 0.6; text-shadow: none; }
+    }
+
+    .sidebar-title {
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      border-bottom: 2px dashed rgba(105, 67, 30, 0.7);
+      padding-bottom: 8px;
+      animation: blink 3s infinite;
+    }
+
+    .sidebar-section {
+      margin-bottom: 18px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(105, 67, 30, 0.3);
+    }
+
+    .sidebar-section h3 {
+      font-size: 12px;
+      margin: 0 0 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ffcb66;
+      display: flex;
+      align-items: center;
+    }
+
+    .sidebar-section h3::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: #ffb000;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 6px #ffb000;
+    }
+
+    .sidebar-section p {
+      font-size: 11px;
+      line-height: 1.6;
+      margin: 0;
+      color: #ffa500;
+      opacity: 0.85;
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 2px 5px;
+      border: 2px solid #69431e;
+      border-radius: 4px;
+      background: #1c140d;
+      color: #ffcb66;
+      font-weight: bold;
+      font-size: 10px;
+      box-shadow: 0 2px 0 #3d2510;
+    }
+
+    #game-container {
+      position: relative;
+      width: 664px;
+      height: 408px;
+      flex-shrink: 0;
+      border: 12px solid #2e241f;
+      outline: 2px solid #140f0d;
+      border-radius: 12px;
+      background: #000;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.8),
+                  inset 0 0 40px rgba(0,0,0,1),
+                  0 0 0 4px #42332c;
+    }
+
+    #game-container::before {
+      content: "•   •";
+      position: absolute;
+      top: -14px;
+      left: 12px;
+      color: #57463f;
+      font-size: 13px;
+      font-weight: bold;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    #loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050505;
+      z-index: 10;
+    }
+
+    #loading-overlay img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    #ruffle-player-container {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+
+  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+</head>
+<body>
+ 
+  <div class="main-content">
+  <div id="tutorial-sidebar" class="minimized">
+    <div class="sidebar-controls">
+      <button id="lang-toggle">EN</button>
+      <button id="sidebar-toggle">?</button>
+    </div>
+    <div class="sidebar-content">
+      <div class="sidebar-title" id="t-title">&gt; Menssagem encontrada...</div>
+ 
+      <div class="sidebar-section">
+        <h3 id="t-history-h">Histórico</h3>
+        <p id="t-history-p">
+          Você é um astronauta retornando de uma missão espacial de dois anos.
+          Enquanto esteve fora, uma crise nuclear devastou a Terra e transformou
+          os sobreviventes em zumbis. Agora você precisa enfrentar esse novo
+          mundo radioativo.
+        </p>
+      </div>
+ 
+      <div class="sidebar-section">
+        <h3 id="t-objective-h">Objetivo</h3>
+        <p id="t-objective-p">Elimine todos os zumbis antes que sua vida chegue a zero.</p>
+      </div>
+ 
+      <div class="sidebar-section">
+        <h3 id="t-controls-h">Controles</h3>
+        <div class="key-row"><span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> <span id="t-controls-move">Mover</span></div>
+        <div class="key-row"><span class="key">ESPAÇO</span> <span id="t-controls-shoot">Atirar</span></div>
+      </div>
+ 
+      <div class="sidebar-section">
+        <h3 id="t-health-h">Vida &amp; Cura</h3>
+        <p id="t-health-p">
+          Sua barra de vida cai continuamente devido à radiação. Colete os
+          itens verdes espalhados pelo mapa para se curar e retardar a queda.
+        </p>
+      </div>
+ 
+      <div class="sidebar-section">
+        <h3 id="t-ammo-h">Munição</h3>
+        <p id="t-ammo-p">Armas espalhadas pelo mapa fornecem munição extra. Fique de olho.</p>
+      </div>
+    </div>
+  </div>
+ 
+  <div id="game-container">
+    <div id="loading-overlay">
+      <img src="intro.gif" alt="Carregando...">
+    </div>
+    <div id="ruffle-player-container"></div>
+  </div>
+  </div>
+ 
+  <footer id="page-footer">
+    <span id="t-footer-credit">
+      Made by
+      <a href="https://www.linkedin.com/in/nicolas-messias/" target="_blank" rel="noopener noreferrer">Nicolas Messias</a>
+      with ❤︎
+    </span>
+  </footer>
+
+  <script>
+    const MIN_LOADING_TIME_MS = 5400;
+
+    const translations = {
+      pt: {
+        title: "> Menssagem encontrada...",
+        historyH: "Histórico",
+        historyP: `Você é um astronauta retornando de uma missão espacial de dois anos.
+          Enquanto esteve fora, uma crise nuclear devastou a Terra e transformou
+          os sobreviventes em zumbis. Agora você precisa enfrentar esse novo
+          mundo radioativo.`,
+        objectiveH: "Objetivo",
+        objectiveP: "Elimine todos os zumbis antes que sua vida chegue a zero.",
+        controlsH: "Controles",
+        controlsMove: "Mover",
+        controlsShoot: "Atirar",
+        healthH: "Vida & Cura",
+        healthP: `Sua barra de vida cai continuamente devido à radiação. Colete os
+          itens verdes espalhados pelo mapa para se curar e retardar a queda.`,
+        ammoH: "Munição",
+        ammoP: "Armas espalhadas pelo mapa fornecem munição extra. Fique de olho.",
+        footerCredit: "Feito por Nicolas Messias com ❤︎",
+        toggleLabel: "EN"
+      },
+      en: {
+        title: "> Transmission received...",
+        historyH: "Backstory",
+        historyP: `You are an astronaut returning from a two-year space mission.
+          While you were away, a nuclear crisis devastated Earth and turned
+          survivors into zombies. Now you must face this new radioactive world.`,
+        objectiveH: "Objective",
+        objectiveP: "Eliminate all zombies before your life reaches zero.",
+        controlsH: "Controls",
+        controlsMove: "Move",
+        controlsShoot: "Shoot",
+        healthH: "Health & Healing",
+        healthP: `Your health bar drops continuously due to radiation. Collect the
+          green items scattered across the map to heal and slow the drop.`,
+        ammoH: "Ammo",
+        ammoP: "Weapons scattered across the map provide extra ammo. Keep an eye out.",
+	footerCredit: "Made by Nicolas Messias with ❤︎",
+        toggleLabel: "PT"
+      }
+    };
+
+    let currentLang = "en";
+
+    function applyTranslations(lang) {
+      const t = translations[lang];
+      document.getElementById("t-title").textContent = t.title;
+      document.getElementById("t-history-h").textContent = t.historyH;
+      document.getElementById("t-history-p").textContent = t.historyP;
+      document.getElementById("t-objective-h").textContent = t.objectiveH;
+      document.getElementById("t-objective-p").textContent = t.objectiveP;
+      document.getElementById("t-controls-h").textContent = t.controlsH;
+      document.getElementById("t-controls-move").textContent = t.controlsMove;
+      document.getElementById("t-controls-shoot").textContent = t.controlsShoot;
+      document.getElementById("t-health-h").textContent = t.healthH;
+      document.getElementById("t-health-p").textContent = t.healthP;
+      document.getElementById("t-ammo-h").textContent = t.ammoH;
+      document.getElementById("t-ammo-p").textContent = t.ammoP;
+      document.getElementById("lang-toggle").textContent = t.toggleLabel;
+      // Nome mantém o link; só o texto ao redor troca de idioma
+      const creditParts = t.footerCredit.split("Nicolas Messias");
+      const footerEl = document.getElementById("t-footer-credit");
+      const link = footerEl.querySelector("a");
+      footerEl.innerHTML = "";
+      footerEl.appendChild(document.createTextNode(creditParts[0]));
+      footerEl.appendChild(link);
+      footerEl.appendChild(document.createTextNode(creditParts[1] || ""));
+    }
+
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.addEventListener("DOMContentLoaded", () => {
+      applyTranslations(currentLang);
+
+      const ruffle = window.RufflePlayer.newest();
+      const player = ruffle.createPlayer();
+      player.style.width = "100%";
+      player.style.height = "100%";
+      document.getElementById("ruffle-player-container").appendChild(player);
+
+      player.config = {
+        autoplay: "on",
+        unmuteOverlay: "hidden"
+      };
+
+      const gameLoaded = player.load("deuZebra.swf");
+      const minTimeElapsed = new Promise((resolve) => setTimeout(resolve, MIN_LOADING_TIME_MS));
+
+      Promise.all([gameLoaded, minTimeElapsed]).then(() => {
+        document.getElementById("loading-overlay").style.display = "none";
+      });
+
+      const sidebar = document.getElementById("tutorial-sidebar");
+      const toggleBtn = document.getElementById("sidebar-toggle");
+      toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("minimized");
+        toggleBtn.textContent = sidebar.classList.contains("minimized") ? "?" : "−";
+      });
+
+      const langBtn = document.getElementById("lang-toggle");
+      langBtn.addEventListener("click", () => {
+        currentLang = currentLang === "pt" ? "en" : "pt";
+        applyTranslations(currentLang);
+      });
+    });
+  </script>
+</body>
+</html>
